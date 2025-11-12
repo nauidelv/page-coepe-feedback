@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sistema de Feedback</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide/dist/lucide.min.css">
+<style>
+:root {
+  --bg: #F5F6F7;
+  --card: #ffffff;
+  --green-600: #2E8B57;
+  --green-400: #4CAF70;
+  --gray-700: #3a3a3a;
+  --muted: #9aa0a6;
+  --glass: rgba(255,255,255,0.7);
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(0,0,0,0.08);
+  --mono: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #1c1c1c;
+  --card: #2c2c2c;
+  --gray-700: #e6e6e6;
+  --muted: #aaa;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:var(--mono);background:var(--bg);color:var(--gray-700);padding:32px;display:flex;align-items:center;justify-content:center;transition:all .3s ease}
+.app{width:100%;max-width:980px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:320px 1fr;min-height:560px;transition:all .3s ease}
+
+.sidebar{background:linear-gradient(180deg, rgba(46,139,87,0.12), rgba(76,175,112,0.03));padding:28px;display:flex;flex-direction:column;gap:18px;border-right:1px solid rgba(0,0,0,0.03)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--green-600),var(--green-400));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:0 6px 18px rgba(46,139,87,0.18)}
+.title{font-size:18px;font-weight:700}
+.subtitle{font-size:12px;color:var(--muted)}
+
+.nav{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+.nav button{background:transparent;border:0;padding:10px 12px;border-radius:10px;text-align:left;cursor:pointer;color:var(--gray-700);font-weight:600;transition:all .18s ease;display:flex;gap:10px;align-items:center}
+.nav button:hover{transform:translateX(6px)}
+.nav button.active{background:linear-gradient(90deg, rgba(76,175,112,0.14), rgba(46,139,87,0.06));box-shadow:inset 0 0 0 1px rgba(46,139,87,0.06)}
+
+.help{font-size:13px;color:var(--muted);margin-top:auto}
+.theme-toggle{margin-top:12px;cursor:pointer;background:var(--green-400);border:none;color:white;padding:8px 12px;border-radius:8px;font-weight:700;transition:all .2s ease}
+.theme-toggle:hover{background:var(--green-600)}
+
+.main{padding:28px;transition:all .3s ease}
+header.main-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:22px;color:var(--green-600)}
+header p{margin:0;color:var(--muted);font-size:13px}
+
+.card{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);transition:all .3s ease}
+
+form{display:grid;gap:12px;max-width:740px}
+.row{display:flex;gap:12px}
+.row .field{flex:1}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input[type=text], input[type=email], textarea, select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6e9eb;background:transparent;font-size:14px;outline:none;transition:all .14s ease}
+input:focus, textarea:focus, select:focus{box-shadow:0 6px 20px rgba(76,175,112,0.08);border-color:var(--green-400)}
+textarea{min-height:110px;resize:vertical}
+
+.btn{background:var(--green-600);color:white;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:transparent;color:var(--green-600);border:1px solid rgba(46,139,87,0.12)}
+
+.list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.fb{display:flex;gap:12px;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.9));transition:all .2s ease}
+.avatar{width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,var(--green-400),var(--green-600));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+.fb-content{flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.name{font-weight:700}
+.role{font-size:12px;color:var(--muted)}
+.msg{margin-top:8px;color:#444}
+
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+.small{font-size:13px;color:var(--muted)}
+
+.empty{padding:28px;border-radius:12px;border:1px dashed rgba(0,0,0,0.05);text-align:center;color:var(--muted)}
+
+.star-rating{display:flex;gap:4px;cursor:pointer}
+.star-rating svg{width:24px;height:24px;fill:var(--muted);transition:fill .2s ease}
+.star-rating svg.active{fill:var(--green-600)}
+
+@media (max-width:880px){
+  .app{grid-template-columns:1fr;min-height:680px}
+  .sidebar{flex-direction:row;align-items:center;padding:16px;overflow:auto;border-right:none;border-bottom:1px solid rgba(0,0,0,0.03)}
+  .nav{flex-direction:row}
+  .nav button{white-space:nowrap}
+  .main{padding:18px}
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="app" role="application" aria-label="Sistema de Feedback">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">'-'</div>
+    <div>
+      <div class="title">Sistema de Feedback</div>
+      <div class="subtitle">Envie opiniões. Melhore o evento.</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Navegação">
+    <button id="nav-home" class="active" onclick="showSection('home')">Início</button>
+    <button id="nav-send" onclick="showSection('send')">Enviar Feedback</button>
+    <button id="nav-list" onclick="showSection('list')">Ver Feedbacks</button>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌗 Mudar Tema</button>
+  <div class="help">Projeto simples para apresentação no COEPE — dados armazenados localmente no navegador. —      desenvolvido por iuan. </div>
+</aside>
+
+<main class="main">
+<header class="main-header">
+  <div>
+    <h1>Sistema de Feedback</h1>
+    <p>Envie sua opinião sobre o COEPE.</p>
+  </div>
+  <div class="small">Total de feedbacks: <strong id="total">0</strong></div>
+</header>
+
+<section id="home-section" style="margin-top:18px">
+  <div class="card">
+    <h3>Seja bem-vindo!</h3>
+    <p style="color:var(--muted)">Protótipo de feedback. Envie opiniões, veja feedbacks e exporte CSV.</p>
+    <div style="margin-top:14px;display:flex;gap:10px">
+      <button class="btn" onclick="showSection('send')">Enviar Feedback</button>
+      <button class="btn ghost" onclick="showSection('list')">Ver Feedbacks</button>
+    </div>
+  </div>
+</section>
+
+<section id="send-section" style="display:none;margin-top:18px">
+  <div class="card">
+    <h3>Enviar Feedback</h3>
+    <form id="feedback-form" onsubmit="handleSubmit(event)">
+      <div class="row">
+        <div class="field">
+          <label for="name">Nome</label>
+          <input type="text" id="name" placeholder="Seu nome" required />
+        </div>
+        <div class="field">
+          <label for="role">Tipo de participante</label>
+          <select id="role">
+            <option>Aluno</option>
+            <option>Professor</option>
+            <option>Visitante</option>
+            <option>Organizador</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="email">E-mail (opcional)</label>
+          <input type="email" id="email" placeholder="seu@exemplo.com" />
+        </div>
+        <div class="field">
+          <label>Avaliação</label>
+          <div class="star-rating" id="star-rating">
+            <svg data-value="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.807 1.516 8.182L12 18.896l-7.452 4.399 1.516-8.182-6.064-5.807 8.332-1.151z"/></svg>
+            <svg data-value="2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.807 1.516 8.182L12 18.896l-7.452 4.399 1.516-8.182-6.064-5.807 8.332-1.151z"/></svg>
+            <svg data-value="3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.807 1.516 8.182L12 18.896l-7.452 4.399 1.516-8.182-6.064-5.807 8.332-1.151z"/></svg>
+            <svg data-value="4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.807 1.516 8.182L12 18.896l-7.452 4.399 1.516-8.182-6.064-5.807 8.332-1.151z"/></svg>
+            <svg data-value="5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.807 1.516 8.182L12 18.896l-7.452 4.399 1.516-8.182-6.064-5.807 8.332-1.151z"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="message">Seu feedback</label>
+        <textarea id="message" placeholder="Escreva aqui..." required></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" type="submit">Enviar</button>
+        <button type="button" class="btn ghost" onclick="resetForm()">Limpar</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="list-section" style="display:none;margin-top:18px">
+  <div class="card">
+    <h3>Feedbacks</h3>
+    <div class="controls">
+      <input id="search" placeholder="Buscar por nome ou mensagem" style="padding:8px;border-radius:8px;border:1px solid #e6e9eb;flex:1" oninput="renderList()" />
+      <button class="btn ghost" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn" onclick="clearAll()">Limpar tudo</button>
+    </div>
+    <div id="chart" style="margin-top:16px;height:180px;"></div>
+    <div id="list" class="list" style="margin-top:12px"></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const STORAGE_KEY = 'sf_feedbacks_v2';
+let selectedRating = 5;
+
+function toggleTheme(){
+  const body = document.body;
+  const theme = body.getAttribute('data-theme')==='light'?'dark':'light';
+  body.setAttribute('data-theme', theme);
+}
+
+function showSection(name){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-' + name).classList.add('active');
+  document.getElementById('home-section').style.display = name==='home'?'block':'none';
+  document.getElementById('send-section').style.display = name==='send'?'block':'none';
+  document.getElementById('list-section').style.display = name==='list'?'block':'none';
+  if(name==='list') renderList();
+}
+
+function loadFeedbacks(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[];}catch(e){return[];}}
+function saveFeedbacks(list){localStorage.setItem(STORAGE_KEY,JSON.stringify(list));document.getElementById('total').innerText=list.length;}
+
+function handleSubmit(e){
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const role = document.getElementById('role').value;
+  const message = document.getElementById('message').value.trim();
+  if(!name || !message) return alert('Por favor preencha seu nome e feedback.');
+  const list = loadFeedbacks();
+  list.unshift({id:Date.now(),name,email,role,message,rating:selectedRating,ts:new Date().toISOString()});
+  saveFeedbacks(list);
+  resetForm();
+  showSection('list');
+}
+
+function resetForm(){document.getElementById('feedback-form').reset();selectedRating=5;updateStars();}
+
+function renderList(){
+  const container = document.getElementById('list');
+  container.innerHTML='';
+  const list = loadFeedbacks();
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const filtered = list.filter(f=>!q||f.name.toLowerCase().includes(q)||f.message.toLowerCase().includes(q)||f.role.toLowerCase().includes(q));
+  if(filtered.length===0){container.innerHTML='<div class="empty">Nenhum feedback encontrado.</div>';renderChart([]);return;}
+  filtered.forEach(f=>{
+    const el=document.createElement('div'); el.className='fb';
+    const avatar=document.createElement('div'); avatar.className='avatar'; avatar.innerText=initials(f.name);
+    const content=document.createElement('div'); content.className='fb-content';
+    const meta=document.createElement('div'); meta.className='meta';
+    const left=document.createElement('div');
+    const name=document.createElement('div'); name.className='name'; name.innerText=f.name+(f.email?(' • '+f.email):'');
+    const role=document.createElement('div'); role.className='role'; role.innerText=f.role+' — '+f.rating+'★';
+    left.appendChild(name); left.appendChild(role);
+    const actions=document.createElement('div');
+    const del=document.createElement('button'); del.className='btn ghost'; del.style.padding='6px 8px'; del.innerText='Remover';
+    del.onclick=()=>{if(confirm('Remover feedback de "'+f.name+'"?')) removeFeedback(f.id);};
+    actions.appendChild(del);
+    meta.appendChild(left); meta.appendChild(actions);
+    const msg=document.createElement('div'); msg.className='msg'; msg.innerText=f.message;
+    content.appendChild(meta); content.appendChild(msg);
+    el.appendChild(avatar); el.appendChild(content); container.appendChild(el);
+  });
+  renderChart(filtered);
+}
+
+function initials(name){return name.split(' ').slice(0,2).map(s=>s[0]?s[0].toUpperCase():'').join('')||'U';}
+function removeFeedback(id){saveFeedbacks(loadFeedbacks().filter(x=>x.id!==id));renderList();}
+function clearAll(){if(!confirm('Apagar todos os feedbacks?')) return;localStorage.removeItem(STORAGE_KEY);document.getElementById('total').innerText='0';renderList();}
+function exportCSV(){const list=loadFeedbacks();if(!list.length)return alert('Não há dados');const header=['id','nome','email','tipo','avaliacao','mensagem','data'];const rows=list.map(r=>[r.id,csvSafe(r.name),csvSafe(r.email),csvSafe(r.role),r.rating,csvSafe(r.message),r.ts].join(','));const csv=[header.join(','),...rows].join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='feedbacks.csv';a.click();URL.revokeObjectURL(url);}
+function csvSafe(str){return str?'"'+String(str).replace(/"/g,'""')+'"':'';}
+
+// Star rating
+const stars = document.querySelectorAll('#star-rating svg');
+stars.forEach(s=>s.addEventListener('mouseover',()=>{highlightStars(s.dataset.value);}));
+stars.forEach(s=>s.addEventListener('click',()=>{selectedRating=parseInt(s.dataset.value);updateStars();}));
+stars.forEach(s=>s.addEventListener('mouseout',()=>{updateStars();}));
+function highlightStars(val){stars.forEach(s=>s.classList.toggle('active',s.dataset.value<=val));}
+function updateStars(){stars.forEach(s=>s.classList.toggle('active',s.dataset.value<=selectedRating));}
+
+// Chart
+let chartInstance;
+function renderChart(list){
+  const counts=[0,0,0,0,0];
+  list.forEach(f=>{if(f.rating>=1&&f.rating<=5) counts[f.rating-1]++;});
+  const ctx=document.getElementById('chart').getContext('2d')||(()=>{
+    const canvas=document.createElement('canvas');canvas.id='chart';document.getElementById('chart').replaceWith(canvas);return canvas.getContext('2d');
+  })();
+  if(chartInstance) chartInstance.destroy();
+  chartInstance=new Chart(ctx,{type:'bar',data:{labels:['1★','2★','3★','4★','5★'],datasets:[{label:'Quantidade',data:counts,backgroundColor:'rgba(46,139,87,0.7)'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,precision:0}}}});
+}
+
+// Inicialização
+document.addEventListener('DOMContentLoaded',()=>{renderList();showSection('home');updateStars();});
+</script>
+</body>
+</html>
